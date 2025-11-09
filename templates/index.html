@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Pizzeria Examen</title>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container my-5">
+    <h1 class="text-center mb-4">Registro de Pedidos</h1>
+
+    <!-- Formulario Datos del Cliente -->
+    <form method="POST" class="bg-white p-4 mb-4">
+        <h3 class="text-primary mb-3">Datos del Cliente</h3>
+        <div class="mb-3">
+            {{ cliente_form.nombre.label(class="form-label") }}
+            {{ cliente_form.nombre(class="form-control") }}
+        </div>
+        <div class="mb-3">
+            {{ cliente_form.direccion.label(class="form-label") }}
+            {{ cliente_form.direccion(class="form-control") }}
+        </div>
+        <div class="mb-3">
+            {{ cliente_form.Telefono.label(class="form-label") }}
+            {{ cliente_form.Telefono(class="form-control") }}
+        </div>
+        {{ cliente_form.guardar_cliente(class="btn btn-success btn-lg") }}
+    </form>
+
+    <!-- Formulario Detalle de Pedido -->
+    <form method="POST" class="bg-white p-4 rounded mb-4">
+        <h3 class="text-primary mb-3">Detalle del Pedido</h3>
+        <div class="mb-3">
+            {{ pizzas_form.tamano.label(class="form-label") }}
+            {{ pizzas_form.tamano(class="form-select") }}
+        </div>
+        <div class="mb-3">
+            {{ pizzas_form.cantidad.label(class="form-label") }}
+            {{ pizzas_form.cantidad(class="form-control") }}
+        </div>
+        <p class="mb-2">Ingredientes:</p>
+        <div class="mb-3">
+            {% for value, label in pizzas_form.ingredientes.choices %}
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="{{ pizzas_form.ingredientes.name }}" value="{{ value }}" id="ing-{{ value }}" {% if pizzas_form.ingredientes.data and value in pizzas_form.ingredientes.data %}checked{% endif %}>
+                    <label class="form-check-label" for="ing-{{ value }}">{{ label }}</label>
+                </div>
+            {% endfor %}
+        </div>
+        {{ pizzas_form.agregar(class="btn btn-outline-success") }}
+        {{ pizzas_form.quitar(class="btn btn-outline-danger") }}
+    </form>
+
+    <!-- Tabla de Pedido Actual -->
+    {% if pizzas %}
+    <h3 class="text-primary mb-3">Pizzas Agregadas</h3>
+    <table class="table table-bordered table-striped bg-white rounded shadow mb-4">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Tamaño</th>
+                <th>Ingredientes</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pizza in pizzas %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ pizza.tamano }}</td>
+                <td>{{ pizza.ingredientes | join(', ') }}</td>
+                <td>{{ pizza.cantidad }}</td>
+                <td>${{ pizza.subtotal }}</td>
+                <td>
+                    <form method="POST" style="display:inline;">
+                        <input type="hidden" name="quitar_index" value="{{ loop.index0 }}">
+                        {{ pizzas_form.quitar(class="btn btn-sm btn-danger") }}
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="fw-bold">Total parcial: ${{ total }}</p>
+    {% endif %}
+
+    <!-- Botón de Terminar Pedido al final -->
+    {% if pizzas %}
+    <form method="POST" class="mb-4">
+        {{ cliente_form.guardar_cliente(class="btn btn-success btn-lg") }}
+    </form>
+    {% endif %}
+
+    <!-- Tabla Ventas del Día -->
+    {% if ventas %}
+    <h3 class="text-primary mb-3">Ventas del Día</h3>
+    <table class="table table-bordered table-striped bg-white rounded shadow mb-4">
+        <thead class="table-danger">
+            <tr>
+                <th>Cliente</th>
+                <th>Dirección</th>
+                <th>Teléfono</th>
+                <th>Fecha</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for venta in ventas %}
+            <tr>
+                <td>{{ venta['nombre'] }}</td>
+                <td>{{ venta['direccion'] }}</td>
+                <td>{{ venta['telefono'] }}</td>
+                <td>{{ venta['fecha'] }}</td>
+                <td><strong>${{ venta['total'] }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="fw-bold">Ventas totales del día: ${{ total_general }}</p>
+    {% endif %}
+</div>
+
+</body>
+</html>
